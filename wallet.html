@@ -1,1 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Wallet | WiseChoice Data Hub">
 
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f5f9ff;
+color:#222;
+}
+
+header{
+background:#0756b5;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+max-width:500px;
+margin:30px auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:22px;
+margin-bottom:18px;
+border-radius:12px;
+box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+h3{color:#0756b5}
+
+.balance{
+background:#0756b5;
+color:white;
+text-align:center;
+padding:25px;
+border-radius:12px;
+}
+
+.balance h2{
+font-size:30px;
+margin:12px 0;
+}
+
+button{
+width:100%;
+padding:13px;
+margin-top:12px;
+border:0;
+border-radius:6px;
+background:#0756b5;
+color:white;
+font-size:16px;
+font-weight:bold;
+}
+
+.logout{background:#d93025}
+
+a{
+display:block;
+text-decoration:none;
+color:#0756b5;
+padding:12px 0;
+font-weight:bold;
+}
+
+#message{
+text-align:center;
+margin:15px 0;
+}
+</style>
+</head>
+
+<body>
+  
+<header>
+<h2>WiseChoice Data Hub</h2>
+<p>My Customer Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Welcome!</h3>
+<p id="customerName">Loading customer details...</p>
+<p id="customerEmail"></p>
+</div>
+
+<div class="balance">
+<p>My Wallet Balance</p>
+<h2 id="walletBalance">₦0.00</h2>
+<p>Nigerian Naira</p>
+</div>
+
+<div class="card">
+<h3>Wallet Services</h3>
+
+<a href="store.html">Buy Data</a>
+
+<a href="transactions.html">View Transaction History</a>
+
+<p id="message">Loading your wallet...</p>
+</div>
+
+<div class="card">
+<h3>Wallet Funding</h3>
+<p>Wallet deposits will be available after payment integration is completed.</p>
+</div>
+
+<button class="logout" id="logoutButton">
+Logout
+</button>
+
+  </div>
+ <script>
+const API_URL = "https://wisechoice-wallet-api.prudentibe26.workers.dev";
+
+async function loadWallet(){
+
+const message = document.getElementById("message");
+
+try{
+
+const options = {
+method:"GET",
+credentials:"include"
+};
+
+const results = await Promise.all([
+fetch(API_URL + "/me",options),
+fetch(API_URL + "/wallet",options)
+]);
+
+if(results[0].status === 401 || results[1].status === 401){
+window.location.href = "login.html";
+return;
+}
+
+const customer = await results[0].json();
+const wallet = await results[1].json();
+
+if(!results[0].ok || !results[1].ok){
+throw new Error("Unable to load wallet.");
+}
+
+document.getElementById("customerName").textContent =
+customer.customer.full_name;
+
+document.getElementById("customerEmail").textContent =
+customer.customer.email;
+
+document.getElementById("walletBalance").textContent =
+"₦" + Number(wallet.balance).toLocaleString("en-NG",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+
+message.textContent = "Your wallet is up to date.";
+
+}catch(error){
+
+message.textContent = "Unable to load your wallet. Please try again.";
+
+}
+}
+
+document.getElementById("logoutButton").addEventListener("click",async function(){
+
+this.disabled = true;
+this.textContent = "Logging out...";
+
+try{
+await fetch(API_URL + "/logout",{
+method:"POST",
+credentials:"include"
+});
+}finally{
+window.location.href = "login.html";
+}
+
+});
+
+loadWallet();
+</script>
+
+</body>
+  </html> 
