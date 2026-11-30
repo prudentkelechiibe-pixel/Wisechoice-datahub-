@@ -1,1 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | WiseChoice Data Hub</title>
 
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f5f9ff;
+color:#222;
+}
+
+header{
+background:#0756b5;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+header h2{margin:0}
+
+.container{
+max-width:430px;
+margin:35px auto;
+padding:25px;
+background:white;
+border-radius:12px;
+box-shadow:0 3px 15px rgba(0,0,0,.08);
+}
+
+h3{
+text-align:center;
+color:#0756b5;
+}
+
+label{
+display:block;
+margin-top:18px;
+font-weight:bold;
+}
+
+input{
+width:100%;
+padding:13px;
+margin-top:7px;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:22px;
+background:#0756b5;
+color:white;
+border:0;
+border-radius:6px;
+font-size:16px;
+font-weight:bold;
+}
+
+button:disabled{opacity:.6}
+
+#message{
+text-align:center;
+margin-top:15px;
+font-size:14px;
+}
+
+.links{
+text-align:center;
+margin-top:20px;
+}
+
+a{color:#0756b5}
+</style>
+</head>
+
+<body>
+  
+<header>
+<h2>WiseChoice Data Hub</h2>
+<p>Welcome Back!</p>
+</header>
+
+<div class="container">
+
+<h3>Customer Login</h3>
+
+<form id="loginForm">
+
+<label for="email">Email Address</label>
+<input
+type="email"
+id="email"
+placeholder="Enter your email"
+required
+>
+
+<label for="password">Password</label>
+<input
+type="password"
+id="password"
+placeholder="Enter your password"
+required
+>
+
+<button type="submit" id="loginButton">
+Login
+</button>
+
+<p id="message"></p>
+
+</form>
+
+<div class="links">
+Don't have an account?
+<a href="register.html">Register here</a>
+
+<br><br>
+
+<a href="index.html">Back to Home</a>
+</div>
+
+  </div>
+
+  <script>
+const API_URL = "https://wisechoice-wallet-api.prudentibe26.workers.dev";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
+form.addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+button.disabled = true;
+button.textContent = "Logging in...";
+message.textContent = "Please wait...";
+
+try{
+
+const response = await fetch(API_URL + "/login",{
+method:"POST",
+credentials:"include",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({email,password})
+});
+
+const result = await response.json();
+
+if(!response.ok || !result.success){
+throw new Error(result.error || "Login failed.");
+}
+
+message.textContent = "Login successful!";
+
+setTimeout(function(){
+window.location.href = "wallet.html";
+},1000);
+
+}catch(error){
+
+message.textContent = error.message || "Unable to connect. Try again.";
+
+button.disabled = false;
+button.textContent = "Login";
+
+}
+
+});
+</script>
+
+</body>
+</html>
