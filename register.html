@@ -1,1 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | WiseChoice Data Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f5f9ff;
+color:#222;
+}
+header{
+background:#0756b5;
+color:white;
+padding:20px;
+text-align:center;
+}
+header h2{margin:0}
+.container{
+max-width:430px;
+margin:35px auto;
+padding:25px;
+background:white;
+border-radius:12px;
+box-shadow:0 3px 15px rgba(0,0,0,.08);
+}
+h3{text-align:center;color:#0756b5}
+label{
+display:block;
+margin-top:15px;
+font-weight:bold;
+}
+input{
+width:100%;
+padding:13px;
+margin-top:7px;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:16px;
+}
+button{
+width:100%;
+padding:14px;
+margin-top:22px;
+background:#0756b5;
+color:white;
+border:0;
+border-radius:6px;
+font-size:16px;
+font-weight:bold;
+}
+button:disabled{opacity:.6}
+#message{
+text-align:center;
+margin-top:15px;
+font-size:14px;
+}
+a{color:#0756b5}
+.links{text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
 
+<header>
+<h2>WiseChoice Data Hub</h2>
+<p>Create Your Customer Account</p>
+</header>
+
+<div class="container">
+<h3>Register</h3>
+
+<form id="registerForm">
+
+<label for="name">Full Name</label>
+<input type="text" id="name" placeholder="Enter your full name" required>
+
+<label for="email">Email Address</label>
+<input type="email" id="email" placeholder="Enter your email" required>
+
+<label for="phone">Phone Number</label>
+<input type="tel" id="phone" placeholder="Enter your phone number">
+
+<label for="password">Create Password</label>
+<input type="password" id="password" placeholder="At least 8 characters" minlength="8" required>
+
+<label for="confirmPassword">Confirm Password</label>
+<input type="password" id="confirmPassword" placeholder="Enter password again" required>
+
+<button type="submit" id="registerButton">Create Account</button>
+
+<p id="message"></p>
+</form>
+
+<div class="links">
+Already have an account?
+<a href="login.html">Login here</a>
+<br><br>
+<a href="index.html">Back to Home</a>
+</div>
+</div>
+  
+<script>
+const API_URL = "https://wisechoice-wallet-api.prudentibe26.workers.dev";
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.getElementById("registerButton");
+
+form.addEventListener("submit", async function(e){
+e.preventDefault();
+
+const name = document.getElementById("name").value.trim();
+const email = document.getElementById("email").value.trim();
+const phone = document.getElementById("phone").value.trim();
+const password = document.getElementById("password").value;
+const confirmPassword = document.getElementById("confirmPassword").value;
+
+if(password !== confirmPassword){
+message.textContent = "Passwords do not match.";
+return;
+}
+
+if(password.length < 8){
+message.textContent = "Password must have at least 8 characters.";
+return;
+}
+
+button.disabled = true;
+button.textContent = "Creating Account...";
+message.textContent = "Please wait...";
+
+try{
+const response = await fetch(API_URL + "/register",{
+method:"POST",
+credentials:"include",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({name,email,phone,password})
+});
+
+const result = await response.json();
+
+if(!response.ok || !result.success){
+throw new Error(result.error || "Registration failed.");
+}
+
+message.textContent = "Account created successfully! Redirecting...";
+setTimeout(function(){
+window.location.href = "login.html";
+},1500);
+
+}catch(error){
+message.textContent = error.message || "Unable to connect. Please try again.";
+button.disabled = false;
+button.textContent = "Create Account";
+}
+});
+</script>
+
+</body>
+</html>
