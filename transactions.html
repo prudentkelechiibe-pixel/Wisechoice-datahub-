@@ -1,1 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaction History | WiseChoice Data Hub</title>
 
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f5f9ff;
+color:#222;
+}
+
+header{
+background:#0756b5;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+max-width:650px;
+margin:30px auto;
+padding:15px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:18px;
+border-radius:12px;
+box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+h3{color:#0756b5}
+
+a{
+color:#0756b5;
+text-decoration:none;
+font-weight:bold;
+}
+
+.transaction{
+border-bottom:1px solid #ddd;
+padding:15px 0;
+}
+
+.transaction:last-child{
+border-bottom:none;
+}
+
+.amount{
+font-size:18px;
+font-weight:bold;
+}
+
+.status{
+font-size:13px;
+font-weight:bold;
+}
+
+#message{
+text-align:center;
+padding:15px;
+}
+
+button{
+width:100%;
+padding:13px;
+background:#0756b5;
+color:white;
+border:0;
+border-radius:6px;
+font-size:16px;
+margin-top:15px;
+}
+</style>
+</head>
+<body>
+  
+<header>
+<h2>WiseChoice Data Hub</h2>
+<p>My Transaction History</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>My Transactions</h3>
+
+<p>
+<a href="wallet.html">← Back to My Wallet</a>
+</p>
+
+<p id="message">Loading transactions...</p>
+
+<div id="transactionList"></div>
+
+<button id="refreshButton" type="button">
+Refresh Transactions
+</button>
+
+</div>
+
+<div class="card">
+<p>
+<a href="store.html">Buy Data</a>
+</p>
+
+<p>
+<a href="index.html">Back to Home</a>
+</p>
+</div>
+
+</div>
+<script>
+const API_URL = "https://wisechoice-wallet-api.prudentibe26.workers.dev";
+
+const message = document.getElementById("message");
+const transactionList = document.getElementById("transactionList");
+
+async function loadTransactions(){
+
+message.textContent = "Loading transactions...";
+transactionList.innerHTML = "";
+
+try{
+
+const response = await fetch(API_URL + "/transactions",{
+method:"GET",
+credentials:"include"
+});
+
+if(response.status === 401){
+window.location.href = "login.html";
+return;
+}
+
+const result = await response.json();
+
+if(!response.ok || !result.success){
+throw new Error("Unable to load transactions.");
+}
+
+if(!result.transactions || result.transactions.length === 0){
+message.textContent = "You have no transactions yet.";
+return;
+}
+
+message.textContent = "Your transaction history";
+
+result.transactions.forEach(function(item){
+
+const box = document.createElement("div");
+box.className = "transaction";
+
+const amount = document.createElement("p");
+amount.className = "amount";
+amount.textContent = "₦" + (Number(item.amount_kobo)/100).toLocaleString("en-NG",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+
+const type = document.createElement("p");
+type.textContent = "Type: " + item.type;
+
+const status = document.createElement("p");
+status.className = "status";
+status.textContent = "Status: " + item.status;
+
+const reference = document.createElement("p");
+reference.textContent = "Reference: " + item.reference;
+
+const date = document.createElement("p");
+date.textContent = "Date: " + item.created_at;
+
+box.append(amount,type,status,reference,date);
+transactionList.appendChild(box);
+
+});
+
+}catch(error){
+
+message.textContent = "Unable to load transactions. Please try again.";
+
+}
+
+}
+
+document.getElementById("refreshButton").addEventListener("click",loadTransactions);
+
+loadTransactions();
+</script>
+
+</body>
+  </html>
