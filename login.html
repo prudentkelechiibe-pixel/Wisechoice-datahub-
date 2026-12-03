@@ -130,58 +130,61 @@ Don't have an account?
 
   </div>
 
-  <script>
+ <script>
 const API_URL = "https://wisechoice-wallet-api.prudentibe26.workers.dev";
 
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const button = document.getElementById("loginButton");
 
-form.addEventListener("submit", async function(e){
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
+    button.disabled = true;
+    button.textContent = "Logging in...";
+    message.textContent = "Please wait...";
 
-button.disabled = true;
-button.textContent = "Logging in...";
-message.textContent = "Please wait...";
+    try {
+        const response = await fetch(API_URL + "/login", {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, password })
+        });
 
-try{
+        const result = await response.json();
 
-const response = await fetch(API_URL + "/login",{
-method:"POST",
-credentials:"include",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({email,password})
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Login failed.");
+        }
+
+        message.textContent = "Login successful! Checking your account...";
+
+        const check = await fetch(API_URL + "/me", {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!check.ok) {
+            throw new Error("Login succeeded, but your session could not be verified. Please try again.");
+        }
+
+        message.textContent = "Login successful! Opening your wallet...";
+
+        window.location.replace("wallet.html");
+
+    } catch (error) {
+        message.textContent = error.message || "Unable to connect. Try again.";
+        button.disabled = false;
+        button.textContent = "Login";
+    }
 });
-
-const result = await response.json();
-
-if(!response.ok || !result.success){
-throw new Error(result.error || "Login failed.");
-}
-
-message.textContent = "Login successful!";
-
-setTimeout(function(){
-window.location.href = "wallet.html";
-},1000);
-
-}catch(error){
-
-message.textContent = error.message || "Unable to connect. Try again.";
-
-button.disabled = false;
-button.textContent = "Login";
-
-}
-
-});
-</script>
+ </script>
 
 </body>
 </html>
